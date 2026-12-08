@@ -222,7 +222,7 @@ export function OrderDashboard() {
       <div className="flex min-h-screen flex-col bg-white">
         <div className="flex w-full justify-center bg-black py-3">
           <img
-            src="/kof logo.svg"
+            src="/kof-logo.svg"
             alt="king of the fork"
             className="h-6 w-auto brightness-0 invert"
           />
@@ -275,7 +275,7 @@ export function OrderDashboard() {
       <div className="w-full bg-black px-4 py-2.5 text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between text-xs">
           <img
-            src="/kof logo.svg"
+            src="/kof-logo.svg"
             alt="king of the fork"
             className="h-6 w-auto brightness-0 invert"
           />
