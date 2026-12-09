@@ -392,7 +392,7 @@ export function OrderDashboard() {
             <AlertDescription>{pedidoRegistradoMsg}</AlertDescription>
           </Alert>
         )}
-
+<CalculationInfo />
         {/* Lista de Cards por Torrefação */}
         {carregando && !dados ? (
           <div className="py-16 text-center text-sm text-neutral-600">
@@ -426,7 +426,7 @@ export function OrderDashboard() {
           </div>
         )}
       </div>
-<CalculationInfo/>
+
       {/* Barra Fixa Inferior */}
       {dados && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black bg-white">

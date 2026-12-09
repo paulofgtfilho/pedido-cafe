@@ -7,7 +7,7 @@ export function CalculationInfo() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
+    <div className="w-full rounded-xl border bg-card text-card-foreground shadow-sm">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -27,34 +27,34 @@ export function CalculationInfo() {
 
       {isOpen && (
         <div className="space-y-3 border-t px-4 py-4 text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">
-            Fórmula base: (Consumo Diário × Dias de Cobertura × Margem) − Estoque Atual
+          <p className="rounded-lg bg-muted/50 px-3 py-2 font-mono text-xs text-foreground">
+            Pedido (kg) = ⌈ (Consumo Semanal × Semanas × (1 + Margem%)) + Reservas − Estoque − Em Trânsito ⌉
           </p>
 
           <ol className="list-decimal space-y-2 pl-5">
             <li>
-              <strong className="text-foreground">Ritmo de consumo (últimos 7 dias):</strong>{" "}
-              O sistema soma o consumo registrado na planilha nos últimos 7 dias e divide por 7 para obter a média diária de cada café.
+              <strong className="text-foreground">Consumo semanal base (janela de 14 dias):</strong>{" "}
+              Soma todas as saídas dos últimos 14 dias na planilha e divide por 2 (ou usa o valor manual, se preenchido). O bloco <em>Uso (7d)</em> no card serve apenas como leitura rápida da última semana.
             </li>
             <li>
-              <strong className="text-foreground">Dias de cobertura e feriados:</strong>{" "}
-              Calcula quantos dias o estoque precisa cobrir até a próxima entrega da torrefação, considerando dias de funcionamento e feriados no calendário.
+              <strong className="text-foreground">Cobertura, margem e feriados:</strong>{" "}
+              Multiplica o consumo semanal pelas semanas de cobertura da torrefação (1, 2 ou 3 semanas) e aplica a margem de segurança configurada. Quando há feriado próximo na janela, o sistema sugere <strong>+15%</strong> extras.
             </li>
             <li>
-              <strong className="text-foreground">Margem de segurança:</strong>{" "}
-              Aplica um percentual extra sobre a demanda prevista para absorver picos de movimento acima da média da semana anterior.
-            </li>
-            <li>
-              <strong className="text-foreground">Abatimento e arredondamento:</strong>{" "}
-              Subtrai o estoque atual contado na loja e arredonda a necessidade líquida para pacotes fechados ou múltiplos de peso da torrefação.
-            </li>
-            <li>
-              <strong className="text-foreground">Tag automática (Espresso):</strong>{" "}
-              Cafés cadastrados com rótulo bege recebem automaticamente a tag{" "}
+              <strong className="text-foreground">Reserva de descanso Espresso (+100% / +1 semana):</strong>{" "}
+              Cafés com rótulo{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
-                espresso
+                BEGE
               </code>{" "}
-              para facilitar a conferência por perfil de extração.
+              recebem automaticamente a tag <strong>espresso</strong> e somam <strong>+1 semana inteira</strong> de consumo para garantir o descanso ideal da torra (~15 dias).
+            </li>
+            <li>
+              <strong className="text-foreground">Reserva de Lote Novo (+50% / +0,5 semana):</strong>{" "}
+              Cafés sem saída registrada nos últimos 14 dias (ou marcados manualmente como lote novo) ganham <strong>+0,5 semana</strong> de reserva sobre o consumo informado.
+            </li>
+            <li>
+              <strong className="text-foreground">Abatimento, arredondamento e alerta de fim de lote:</strong>{" "}
+              Subtrai o estoque físico atual e o volume já em trânsito, arredondando sempre para cima em quilos inteiros (<code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">Math.ceil</code>). Se o saldo restante na torrefação após o pedido ficar igual ou menor que <strong>2 semanas</strong> de consumo, o alerta de fim de lote é ativado.
             </li>
           </ol>
         </div>
