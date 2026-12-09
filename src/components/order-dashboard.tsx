@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResumoCalculoResponse } from '@/lib/types';
 import { CafeOverride, RoasterCard } from './roaster-card';
+import { CalculationInfo } from "@/components/calculation-info";
 
 function normalizarChaveCafe(texto: string): string {
   return texto
@@ -425,7 +426,7 @@ export function OrderDashboard() {
           </div>
         )}
       </div>
-
+<CalculationInfo/>
       {/* Barra Fixa Inferior */}
       {dados && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black bg-white">
