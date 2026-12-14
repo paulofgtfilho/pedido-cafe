@@ -37,7 +37,7 @@ export function OrderDashboard() {
   const [pedidoRegistradoMsg, setPedidoRegistradoMsg] = useState('');
   const [erro, setErro] = useState('');
 
-  const [margemSegurancaPercent, setMargemSegurancaPercent] = useState<number>(20);
+  const [margemSegurancaPercent, setMargemSegurancaPercent] = useState<number>(0);
   const [feriadoAplicado, setFeriadoAplicado] = useState(false);
   const [semanasPorTorrefacao, setSemanasPorTorrefacao] = useState<Record<string, 1 | 2 | 3>>({});
   const [overridesPorNome, setOverridesPorNome] = useState<Record<string, CafeOverride>>({});

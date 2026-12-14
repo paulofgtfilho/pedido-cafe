@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
     const params: ParametrosCalculo = {
       semanasGlobais: body.semanasGlobais || 1,
-      margemSegurancaPercent: body.margemSegurancaPercent ?? 20,
+      margemSegurancaPercent: body.margemSegurancaPercent ?? 0,
       semanasPorTorrefacao: body.semanasPorTorrefacao || {},
       overridesCafe: body.overridesCafe || {},
     };

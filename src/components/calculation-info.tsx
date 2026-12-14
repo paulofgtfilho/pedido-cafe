@@ -37,8 +37,8 @@ export function CalculationInfo() {
               Considera o maior valor entre o uso real dos <strong>últimos 7 dias</strong> e a média semanal dos <strong>últimos 14 dias</strong> (ou o valor manual, se informado), evitando queda na sugestão quando o giro acelera.
             </li>
             <li>
-              <strong className="text-foreground">Cobertura, margem e feriados:</strong>{" "}
-              Multiplica o consumo semanal pelas semanas de cobertura da torrefação (1, 2 ou 3 semanas) e aplica a margem de segurança. Em semanas com feriado próximo, sugere <strong>+15%</strong> extras.
+                 <strong className="text-foreground">Cobertura, margem extra e feriados:</strong>{" "}
+                 Multiplica o consumo semanal pelas semanas de cobertura da torrefação (1, 2 ou 3 semanas). A margem extra começa em <strong>0%</strong> por padrão e pode ser ajustada manualmente; em semanas com feriado próximo, o sistema sugere <strong>+15%</strong>.
             </li>
             <li>
               <strong className="text-foreground">Pulmão de segurança (+1 semana total):</strong>{" "}
