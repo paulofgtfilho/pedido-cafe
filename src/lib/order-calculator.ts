@@ -148,6 +148,7 @@ export function calcularPedidosSemanais(
       (s) => diferencaDias(hoje, s.data) >= 0 && diferencaDias(hoje, s.data) < 7
     );
 
+    const saidasUltimos7DiasKg = saidas7d.reduce((acc, s) => acc + s.quantidadeKg, 0);
     const consumoPorUso7Dias: Record<string, number> = {};
     for (const s of saidas7d) {
       if (s.quantidadeKg > 0) {
@@ -156,12 +157,39 @@ export function calcularPedidosSemanais(
     }
 
     const isEspresso = normalizarTexto(ficha.rotulo || '').includes('BEGE');
-    const isLoteNovo = override.isLoteNovo ?? saidasUltimos14DiasKg === 0;
+    const isLoteNovo =
+      override.isLoteNovo ?? (saidasUltimos7DiasKg === 0 && saidasUltimos14DiasKg === 0);
+
+    // Ritmo semanal total (maior valor entre últimos 7 dias e média de 14 dias)
+    const usarJanela7Dias = saidasUltimos7DiasKg >= saidasUltimos14DiasKg / 2;
+    const ritmoSemanalPlanilhaKg = usarJanela7Dias
+      ? saidasUltimos7DiasKg
+      : saidasUltimos14DiasKg / 2;
 
     const consumoSemanalBaseKg =
       override.consumoManualSemanalKg !== undefined
         ? override.consumoManualSemanalKg
-        : saidasUltimos14DiasKg / 2;
+        : ritmoSemanalPlanilhaKg;
+
+    // Consumo semanal exclusivo de Espresso (para calcular apenas o descanso necessário)
+    const espresso7dKg = saidas7d
+      .filter((s) => normalizarTexto(s.uso).includes('ESPRESSO'))
+      .reduce((acc, s) => acc + s.quantidadeKg, 0);
+
+    const espresso14dSemanalKg =
+      saidas14d
+        .filter((s) => normalizarTexto(s.uso).includes('ESPRESSO'))
+        .reduce((acc, s) => acc + s.quantidadeKg, 0) / 2;
+
+    const espressoSemanalPlanilhaKg = usarJanela7Dias ? espresso7dKg : espresso14dSemanalKg;
+
+    const consumoSemanalEspressoKg =
+      override.consumoManualSemanalKg !== undefined
+        ? ritmoSemanalPlanilhaKg > 0
+          ? override.consumoManualSemanalKg *
+            (espressoSemanalPlanilhaKg / ritmoSemanalPlanilhaKg)
+          : override.consumoManualSemanalKg
+        : espressoSemanalPlanilhaKg;
 
     const estoqueAtualKg = lotesAtivos.reduce((acc, l) => acc + l.estoqueAtualKg, 0);
 
@@ -184,7 +212,13 @@ export function calcularPedidosSemanais(
     const demandaPeriodo = consumoSemanalBaseKg * semanasCobertura;
     const demandaComMargem = demandaPeriodo * (1 + margemAplicadaPercent / 100);
 
-    const reservaEspressoKg = isEspresso ? consumoSemanalBaseKg * 1.0 : 0;
+    // Pulmão mínimo de 1 semana cheia do consumo total (cobre entrega e eventuais atrasos)
+    const pulmaoSegurancaKg = consumoSemanalBaseKg * 1.0;
+
+    // Descanso de torra (+1 semana) aplicado APENAS sobre o volume usado em Espresso
+    const descansoEspressoKg = isEspresso ? consumoSemanalEspressoKg * 1.0 : 0;
+
+    const reservaEspressoKg = pulmaoSegurancaKg + descansoEspressoKg;
     const reservaLoteNovoKg = isLoteNovo ? consumoSemanalBaseKg * 0.5 : 0;
 
     const necessidadeBruta =
